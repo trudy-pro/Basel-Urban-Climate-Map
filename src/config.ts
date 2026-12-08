@@ -176,4 +176,4 @@ export const UNDERGROUND_3D_ENABLED = false;
 
 /** The 2D street section (SurfaceSection, "Above / Below Surface"). When false, and the 3D page is
  *  off too, the journey ends at the "Water" step. */
-export const STREET_SECTION_ENABLED = false;
+export const STREET_SECTION_ENABLED = true;
