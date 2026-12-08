@@ -1,0 +1,15 @@
+/* Tailwind for RainfallSelector only: prefixed, and without the global reset the rest of the site does not expect. */
+@import 'tailwindcss/theme.css' layer(theme) prefix(tw);
+@import 'tailwindcss/utilities.css' source(none);
+@source './RainfallSelector.tsx';
+
+@theme {
+  --animate-raindrop: raindrop 1.1s ease-in infinite;
+  @keyframes raindrop {
+    /* never fades out: the number of drops is what tells the levels apart */
+    0%, 100% { opacity: 0.4; }
+    0% { transform: translate(0.4px, -1.5px); }
+    50% { opacity: 1; }
+    100% { transform: translate(-0.4px, 1.5px); }
+  }
+}
