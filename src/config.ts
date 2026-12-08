@@ -173,3 +173,7 @@ export function wmsLegendJsonUrl(layer: string): string {
 /** The 3D underground page (UndergroundView). When false, its entry points are hidden and the
  *  journey's "below" step opens the 2D street section instead. */
 export const UNDERGROUND_3D_ENABLED = false;
+
+/** The 2D street section (SurfaceSection, "Above / Below Surface"). When false, and the 3D page is
+ *  off too, the journey ends at the "Water" step. */
+export const STREET_SECTION_ENABLED = false;

@@ -26,6 +26,7 @@ import {
   CLIMATE_LAYERS,
   FELLING_WMS,
   TARGET,
+  STREET_SECTION_ENABLED,
   UNDERGROUND_3D_ENABLED,
   wmsTileUrl,
   type CameraView,
@@ -1288,7 +1289,7 @@ export default function App() {
 
   const openUnderground = () => {
     if (!UNDERGROUND_3D_ENABLED) {
-      goStage('below');
+      if (STREET_SECTION_ENABLED) goStage('below');
       return;
     }
     const map = mapRef.current;
@@ -1570,7 +1571,7 @@ export default function App() {
             pathsReady={heroKind !== null}
             onNext={() => goStage(jStage === 'neighbourhood' ? 'street' : 'water')}
             onFollow={followWater}
-            onBelow={openUnderground}
+            onBelow={STREET_SECTION_ENABLED || UNDERGROUND_3D_ENABLED ? openUnderground : undefined}
             onRecenter={() => goStage(jStage)}
           />
           <JourneyNav
@@ -1614,7 +1615,7 @@ export default function App() {
           flowHint={flowHint}
           onRain={() => setRain((r) => !r)}
           onFlows={toggleFlows}
-          onSurface={() => setSurface((s) => !s)}
+          onSurface={STREET_SECTION_ENABLED ? () => setSurface((s) => !s) : undefined}
           onFlyTarget={guided ? () => goStage('street') : flyTarget}
           onStart={() => goStage('street')}
         />
@@ -1625,7 +1626,7 @@ export default function App() {
       <SurfaceSection
         onUnderground={UNDERGROUND_3D_ENABLED ? openUnderground : undefined}
         onCompare={openComparison}
-        open={surface && !comparing}
+        open={STREET_SECTION_ENABLED && surface && !comparing}
         raining={rain}
         onClose={closeSurface}
         intensity={rainIntensity}
@@ -1651,10 +1652,10 @@ export default function App() {
         <StreetComparison
           level={rainIntensity}
           onLevel={setRainIntensity}
-          onSection={() => {
+          onSection={STREET_SECTION_ENABLED ? () => {
             leaveComparison();
             setSurface(true);
-          }}
+          } : undefined}
           onFlowsOnMap={() => {
             comparisonToMap();
             setFlows(true);

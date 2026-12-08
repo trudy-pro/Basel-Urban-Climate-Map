@@ -13,7 +13,8 @@ interface Props {
   flowHint: string | null;
   onRain: () => void;
   onFlows: () => void;
-  onSurface: () => void;
+  /** absent when the street section is disabled */
+  onSurface?: () => void;
   onFlyTarget: () => void;
   /** home page: start the guided journey */
   onStart?: () => void;
@@ -60,10 +61,12 @@ export function EnvToolbar(p: Props) {
               <Icon.flow />
               <span>Reveal Water Flows</span>
             </button>
-            <button className={`env__btn ${p.surface ? 'on green' : ''}`} onClick={p.onSurface} aria-pressed={p.surface}>
-              <Icon.section />
-              <span>Above / Below Surface</span>
-            </button>
+            {p.onSurface && (
+              <button className={`env__btn ${p.surface ? 'on green' : ''}`} onClick={p.onSurface} aria-pressed={p.surface}>
+                <Icon.section />
+                <span>Above / Below Surface</span>
+              </button>
+            )}
           </div>
           {p.rain && <RainIntensity intensity={p.intensity} onIntensity={p.onIntensity} />}
           {(p.flows || p.flowHint) && (

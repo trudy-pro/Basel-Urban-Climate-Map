@@ -1,4 +1,4 @@
-import type { CameraView } from './config';
+import { STREET_SECTION_ENABLED, UNDERGROUND_3D_ENABLED, type CameraView } from './config';
 import type { LngLatTuple } from './map/geo';
 
 /**
@@ -83,7 +83,7 @@ export const JOURNEY: { key: JourneyStage; label: string }[] = [
   { key: 'neighbourhood', label: 'Neighborhood' },
   { key: 'street', label: 'Street' },
   { key: 'water', label: 'Water' },
-  { key: 'below', label: 'Below' },
+  ...(STREET_SECTION_ENABLED || UNDERGROUND_3D_ENABLED ? [{ key: 'below' as const, label: 'Below' }] : []),
 ];
 
 export const stageIndex = (s: JourneyStage) => JOURNEY.findIndex((j) => j.key === s);

@@ -74,8 +74,9 @@ export function installMapTheme(map: MLMap) {
     } as LayerSpecification, before);
   };
 
-  // a paint set while the style is (re)loading would throw; keep it and apply it once loaded
+  // style changes made while the style is (re)loading would throw; hold them and apply once loaded
   let flushing = false;
+  const pending = new Map<string, () => void>();
   const flush = () => {
     if (!map.isStyleLoaded()) {
       map.once('idle', flush);
@@ -86,6 +87,18 @@ export function installMapTheme(map: MLMap) {
       if (!map.getLayer(id)) continue;
       for (const [key, value] of values) paint(id, key, colorValue(value, getTheme()), { validate: false });
     }
+    const queued = [...pending.values()];
+    pending.clear();
+    queued.forEach((apply) => apply());
+  };
+  /** run now if the style is loaded, otherwise once it is (the latest call per key wins) */
+  const whenLoaded = (key: string | null, apply: () => void) => {
+    if (map.isStyleLoaded()) return apply();
+    if (key) pending.set(key, apply);
+    if (!flushing) {
+      flushing = true;
+      map.once('idle', flush);
+    }
   };
 
   map.setPaintProperty = (id, key, value, options) => {
@@ -93,23 +106,25 @@ export function installMapTheme(map: MLMap) {
     overrides.set(key, value);
     paints.set(id, overrides);
     if (!map.isStyleLoaded()) {
-      if (!flushing) {
-        flushing = true;
-        map.once('idle', flush);
-      }
+      whenLoaded(null, () => {});
       return map;
     }
     return paint(id, key, colorValue(value, getTheme()), options);
   };
 
   map.setLayoutProperty = (id, key, value, options) => {
-    if (key === 'visibility' && typeof value === 'string') {
-      visibility.set(id, value);
-      if (layers.light.has(id) && !layers.dark.has(id) && getTheme() === 'dark') {
-        return layout(id, key, 'none', options);
-      }
-    }
-    return layout(id, key, value, options);
+    if (key === 'visibility' && typeof value === 'string') visibility.set(id, value);
+    const hideInDark = key === 'visibility' && layers.light.has(id) && !layers.dark.has(id) && getTheme() === 'dark';
+    whenLoaded(`layout:${id}:${key}`, () => {
+      if (map.getLayer(id)) layout(id, key, hideInDark ? 'none' : value, options);
+    });
+    return map;
+  };
+
+  const sky = map.setSky.bind(map);
+  map.setSky = (spec) => {
+    whenLoaded('sky', () => sky(spec));
+    return map;
   };
 
   const sync = () => {

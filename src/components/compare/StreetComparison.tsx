@@ -31,7 +31,7 @@ interface Props {
   level: RainLevel;
   onLevel: (level: RainLevel) => void;
   /** back to the sponge-city street section */
-  onSection: () => void;
+  onSection?: () => void;
   onFlowsOnMap: () => void;
   onUnderground?: () => void;
   onClose: () => void;
@@ -170,7 +170,7 @@ export function StreetComparison({ level, onLevel, onSection, onFlowsOnMap, onUn
           <div className="cmp-head__row">
             <p className="eyebrow">Sponge City Lab · Therwilerstrasse, Basel</p>
             <nav aria-label="Other views">
-              <button type="button" className="sx-chip" onClick={onSection}>Street section</button>
+              {onSection && <button type="button" className="sx-chip" onClick={onSection}>Street section</button>}
               <button type="button" className="sx-chip" onClick={onFlowsOnMap}>Water flows on map</button>
               {onUnderground && <button type="button" className="sx-chip" onClick={onUnderground}>Underground layers in 3D</button>}
               <button type="button" className="sx-chip" onClick={onClose}>Return to map</button>

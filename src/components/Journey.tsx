@@ -122,7 +122,8 @@ interface CardProps {
   pathsReady: boolean;
   onNext: () => void;
   onFollow: () => void;
-  onBelow: () => void;
+  /** absent when there is no view beneath the street */
+  onBelow?: () => void;
   onRecenter: () => void;
 }
 
@@ -153,7 +154,7 @@ export function JourneyCard(p: CardProps) {
       ? `The highlighted drop has reached ${sink}. Below the surface, soil and roots take over.`
       : `Rain runs off roofs and paving toward planted areas where it can soak in. One path is highlighted. It ends at ${sink}.`;
     action = p.arrived
-      ? { label: 'Look Beneath the Street', onClick: p.onBelow }
+      ? (p.onBelow ? { label: 'Look Beneath the Street', onClick: p.onBelow } : null)
       : p.following
         ? { label: 'Following the water…', onClick: () => {}, disabled: true }
         : { label: 'Follow the Water', onClick: p.onFollow, disabled: !p.pathsReady };
