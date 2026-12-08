@@ -74,10 +74,31 @@ export function installMapTheme(map: MLMap) {
     } as LayerSpecification, before);
   };
 
+  // a paint set while the style is (re)loading would throw; keep it and apply it once loaded
+  let flushing = false;
+  const flush = () => {
+    if (!map.isStyleLoaded()) {
+      map.once('idle', flush);
+      return;
+    }
+    flushing = false;
+    for (const [id, values] of paints) {
+      if (!map.getLayer(id)) continue;
+      for (const [key, value] of values) paint(id, key, colorValue(value, getTheme()), { validate: false });
+    }
+  };
+
   map.setPaintProperty = (id, key, value, options) => {
     const overrides = paints.get(id) ?? new Map<string, unknown>();
     overrides.set(key, value);
     paints.set(id, overrides);
+    if (!map.isStyleLoaded()) {
+      if (!flushing) {
+        flushing = true;
+        map.once('idle', flush);
+      }
+      return map;
+    }
     return paint(id, key, colorValue(value, getTheme()), options);
   };
 
